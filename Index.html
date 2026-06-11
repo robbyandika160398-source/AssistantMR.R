@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MR.R AI — HC & Finance</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/9.1.6/marked.min.js"></script>
+<style>
+/* ─── RESET & TOKENS ─────────────────────────────────────────── */
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0b0f;
+  --surface:#111318;
+  --surface2:#191c24;
+  --surface3:#1f222d;
+  --border:#252834;
+  --border2:#2e3244;
+  --text:#e8eaf0;
+  --text2:#8b90a8;
+  --text3:#555a72;
+  --gold:#d4a843;
+  --gold2:#f0c060;
+  --gold-glow:rgba(212,168,67,0.18);
+  --gold-glow2:rgba(212,168,67,0.06);
+  --hc:#4f8ef7;
+  --hc-dim:rgba(79,142,247,0.12);
+  --fin:#22c98e;
+  --fin-dim:rgba(34,201,142,0.12);
+  --gen:#a78bfa;
+  --gen-dim:rgba(167,139,250,0.12);
+  --red:#f87171;
+  --radius:14px;
+  --radius-sm:9px;
+  --transition:0.2s cubic-bezier(0.4,0,0.2,1);
+}
+
+html,body{height:100%;background:var(--bg);font-family:'Inter',system-ui,sans-serif;color:var(--text);-webkit-font-smoothing:antialiased}
+
+/* ─── SCROLLBAR ──────────────────────────────────────────────── */
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:99px}
+::-webkit-scrollbar-thumb:hover{background:var(--text3)}
+
+/* ─── PARTICLES ─────────────────────────────────────────────── */
+#particles{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.particle{position:absolute;border-radius:50%;opacity:0;animation:particle-float linear infinite}
+@keyframes particle-float{
+  0%{transform:translateY(100vh) scale(0);opacity:0}
+  10%{opacity:1}
+  90%{opacity:.3}
+  100%{transform:translateY(-20vh) scale(1);opacity:0}
+}
+
+/* ─── APP SHELL ──────────────────────────────────────────────── */
+#app{position:relative;z-index:1;display:flex;flex-direction:column;height:100vh;max-height:100vh;overflow:hidden}
+
+/* ─── HEADER ─────────────────────────────────────────────────── */
+#header{
+  background:rgba(17,19,24,0.85);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  padding:0 20px;
+  height:60px;
+  display:flex;
+  align-items:center;
+  gap:14px;
+  flex-shrink:0;
+  position:relative;
+  z-index:10;
+}
+#header::after{
+  content:'';position:absolute;bottom:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent);
+  opacity:.25;
+}
+
+.hlogo{
+  width:38px;height:38px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;position:relative;flex-shrink:0;
+  background:var(--surface2);border:1px solid var(--border2);
+  transition:var(--transition);
+}
+.hlogo::after{
+  content:'';position:absolute;inset:-1px;border-radius:11px;
+  background:linear-gradient(135deg,var(--gold),transparent);
+  z-index:-1;opacity:.5;transition:opacity var(--transition);
+}
+.hlogo:hover::after{opacity:1}
+
+.htitle{display:flex;flex-direction:column;gap:1px}
+.hname{font-family:'Syne',sans-serif;font-weight:700;font-size:15px;color:var(--text);letter-spacing:-.02em}
+.hsub{font-size:11px;color:var(--text2)}
+
+/* AI STATUS */
+.ai-status{display:flex;align-items:center;gap:7px;padding:5px 12px;border-radius:99px;border:1px solid var(--border);background:var(--surface2);font-size:11.5px;color:var(--text2);transition:var(--transition)}
+.ai-status.online{border-color:rgba(34,201,142,.3);color:var(--fin)}
+.ai-status.connecting{border-color:rgba(212,168,67,.3);color:var(--gold)}
+.ai-status.offline{border-color:rgba(248,113,113,.3);color:var(--red)}
+.status-dot{width:6px;height:6px;border-radius:50%;background:currentColor;animation:none}
+.ai-status.online .status-dot{animation:pulse-dot 2s ease-in-out infinite}
+.ai-status.connecting .status-dot{animation:blink-dot .7s ease-in-out infinite}
+@keyframes pulse-dot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
+@keyframes blink-dot{0%,100%{opacity:1}50%{opacity:0}}
+
+/* NAV TABS */
+.nav-tabs{margin-left:auto;display:flex;gap:3px;align-items:center}
+.ntab{
+  padding:6px 13px;border-radius:99px;border:1px solid transparent;
+  background:transparent;color:var(--text2);font-size:12px;
+  cursor:pointer;font-family:'Inter',sans-serif;font-weight:500;
+  transition:var(--transition);display:flex;align-items:center;gap:5px;
+  white-space:nowrap;
+}
+.ntab:hover{background:var(--surface2);color:var(--text);border-color:var(--border)}
+.ntab.active{background:var(--surface2);color:var(--text);border-color:var(--border2)}
+.ntab.special-calc{border-color:rgba(212,168,67,.3);color:var(--gold)}
+.ntab.special-calc:hover,.ntab.special-calc.active{background:var(--gold-glow);border-color:var(--gold)}
+.ntab.special-tmpl{border-color:rgba(167,139,250,.3);color:var(--gen)}
+.ntab.special-tmpl:hover,.ntab.special-tmpl.active{background:rgba(167,139,250,.1);border-color:var(--gen)}
+
+/* ─── BODY ───────────────────────────────────────────────────── */
+#body{flex:1;display:flex;overflow:hidden}
+
+/* ─── SIDEBAR ────────────────────────────────────────────────── */
+#sidebar{
+  width:210px;background:var(--surface);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;flex-shrink:0;overflow:hidden;
+}
+.sb-section{
+  padding:14px 14px 6px;font-size:10px;font-weight:600;
+  color:var(--text3);letter-spacing:.1em;text-transform:uppercase;
+}
+.topic-list{overflow-y:auto;flex:1;padding:0 8px 8px}
+.tbtn{
+  width:100%;text-align:left;padding:8px 10px;border:none;
+  background:transparent;cursor:pointer;border-radius:var(--radius-sm);
+  display:flex;align-items:flex-start;gap:8px;font-size:12px;
+  color:var(--text2);line-height:1.4;font-family:'Inter',sans-serif;
+  margin-bottom:1px;transition:var(--transition);position:relative;overflow:hidden;
+}
+.tbtn::before{
+  content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);
+  width:2px;height:0;background:var(--accent,var(--gold));
+  border-radius:99px;transition:height var(--transition);
+}
+.tbtn:hover{background:var(--surface2);color:var(--text)}
+.tbtn:hover::before{height:60%}
+
+.sb-footer{border-top:1px solid var(--border);padding:12px}
+.mode-badge{border-radius:var(--radius-sm);padding:10px 12px;background:var(--surface2);border:1px solid var(--border)}
+.mb-label{font-size:9.5px;font-weight:600;color:var(--text3);letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+.mb-name{font-size:12.5px;font-weight:600;color:var(--text)}
+.mb-dot{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:6px;vertical-align:middle}
+
+/* ─── PAGES ──────────────────────────────────────────────────── */
+#pages{flex:1;overflow:hidden;position:relative}
+.page{position:absolute;inset:0;display:none;flex-direction:column;overflow:hidden;animation:fadePageIn .2s ease}
+.page.active{display:flex}
+@keyframes fadePageIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* ─── CHAT PAGE ──────────────────────────────────────────────── */
+#messages{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:14px}
+.msg{animation:msgIn .22s cubic-bezier(.34,1.56,.64,1);display:flex;gap:10px;align-items:flex-end;max-width:88%}
+.msg.user{flex-direction:row-reverse;align-self:flex-end}
+.msg.ai{align-self:flex-start}
+@keyframes msgIn{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+
+.av{
+  width:30px;height:30px;border-radius:50%;display:flex;
+  align-items:center;justify-content:center;font-size:13px;flex-shrink:0;
+  border:1px solid var(--border);background:var(--surface2);
+}
+
+.bubble{
+  padding:10px 14px;font-size:13px;line-height:1.7;
+  border-radius:14px;white-space:pre-wrap;word-break:break-word;
+  max-width:100%;
+}
+.bubble.ai{
+  background:var(--surface2);border:1px solid var(--border2);
+  color:var(--text);border-radius:2px 14px 14px 14px;
+  box-shadow:0 2px 20px rgba(0,0,0,.25);
+}
+.bubble.user{
+  color:#fff;border-radius:14px 2px 14px 14px;
+  box-shadow:0 2px 20px rgba(0,0,0,.3);
+}
+
+/* Typing dots */
+.dot-t{display:flex;gap:4px;align-items:center;padding:3px 0}
+.dot-t span{
+  width:6px;height:6px;border-radius:50%;background:var(--text3);
+  animation:bounce-dot 1.3s ease-in-out infinite;
+}
+.dot-t span:nth-child(2){animation-delay:.15s}
+.dot-t span:nth-child(3){animation-delay:.3s}
+@keyframes bounce-dot{0%,60%,100%{transform:translateY(0);opacity:.5}30%{transform:translateY(-5px);opacity:1}}
+
+/* Quick chips */
+#chips{padding:0 20px 10px;display:flex;flex-wrap:wrap;gap:6px}
+.chip{
+  padding:5px 12px;border-radius:99px;border:1px solid var(--border);
+  background:var(--surface2);font-size:11.5px;color:var(--text2);
+  cursor:pointer;font-family:'Inter',sans-serif;
+  transition:var(--transition);display:flex;align-items:center;gap:5px;
+}
+.chip:hover{border-color:var(--accent-color,var(--gold));color:var(--text);background:var(--gold-glow2)}
+
+/* Input area */
+#input-wrap{
+  background:var(--surface);border-top:1px solid var(--border);
+  padding:12px 16px;display:flex;gap:10px;align-items:flex-end;
+}
+#txt{
+  flex:1;border:1px solid var(--border2);border-radius:12px;
+  padding:10px 14px;font-size:13px;color:var(--text);
+  background:var(--surface2);font-family:'Inter',sans-serif;
+  line-height:1.5;max-height:120px;overflow-y:auto;outline:none;
+  transition:border-color var(--transition),box-shadow var(--transition);
+  resize:none;
+}
+#txt::placeholder{color:var(--text3)}
+#txt:focus{border-color:var(--accent-color,var(--gold));box-shadow:0 0 0 3px var(--gold-glow)}
+
+.sbtn{
+  width:40px;height:40px;border-radius:11px;border:none;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;font-size:17px;
+  color:#000;transition:var(--transition);flex-shrink:0;font-weight:600;
+  background:var(--gold);
+}
+.sbtn:disabled{background:var(--surface2)!important;cursor:not-allowed;color:var(--text3)!important;box-shadow:none}
+.sbtn:not(:disabled):hover{opacity:.85;box-shadow:0 0 20px var(--gold-glow)}
+.sbtn:not(:disabled):active{transform:scale(.95)}
+
+.export-btn{
+  height:34px;padding:0 13px;border-radius:9px;
+  border:1px solid var(--border);background:transparent;
+  font-size:11.5px;color:var(--text2);cursor:pointer;
+  font-family:'Inter',sans-serif;display:flex;align-items:center;gap:5px;
+  transition:var(--transition);margin-left:auto;
+}
+.export-btn:hover{background:var(--surface2);color:var(--text);border-color:var(--border2)}
+
+/* ─── CALCULATOR PAGE ────────────────────────────────────────── */
+.calc-wrap{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:16px}
+.calc-card{
+  background:var(--surface2);border:1px solid var(--border);
+  border-radius:var(--radius);padding:20px;
+  box-shadow:0 4px 24px rgba(0,0,0,.2);
+}
+.calc-title{
+  font-family:'Syne',sans-serif;font-size:14px;font-weight:700;
+  color:var(--text);margin-bottom:16px;display:flex;align-items:center;gap:8px;
+}
+.calc-title span{color:var(--gold)}
+
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:11px;color:var(--text2);font-weight:500;letter-spacing:.02em}
+.field input,.field select{
+  border:1px solid var(--border2);border-radius:9px;padding:9px 12px;
+  font-size:13px;font-family:'Inter',sans-serif;color:var(--text);
+  background:var(--surface3);outline:none;transition:var(--transition);
+}
+.field input:focus,.field select:focus{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-glow)}
+.field select option{background:var(--surface3)}
+
+.calc-btn{
+  width:100%;padding:11px;border-radius:10px;border:none;
+  background:linear-gradient(135deg,var(--gold),#b8860b);
+  color:#000;font-size:13px;font-weight:600;cursor:pointer;
+  font-family:'Syne',sans-serif;transition:var(--transition);
+  margin-top:6px;letter-spacing:.02em;
+  box-shadow:0 4px 20px rgba(212,168,67,.3);
+}
+.calc-btn:hover{opacity:.9;box-shadow:0 6px 28px rgba(212,168,67,.45);transform:translateY(-1px)}
+.calc-btn:active{transform:translateY(0)}
+
+.result-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.res-item{
+  background:var(--surface3);border:1px solid var(--border);
+  border-radius:10px;padding:12px 14px;transition:var(--transition);
+}
+.res-item:hover{border-color:var(--border2)}
+.res-label{font-size:10px;color:var(--text3);margin-bottom:4px;font-weight:500;text-transform:uppercase;letter-spacing:.05em}
+.res-val{font-size:14px;font-weight:600;color:var(--text);font-variant-numeric:tabular-nums}
+.res-val.green{color:var(--fin)}
+.res-val.red{color:var(--red)}
+.res-val.gold{color:var(--gold)}
+
+.info-box{
+  background:var(--gold-glow2);border:1px solid rgba(212,168,67,.2);
+  border-radius:10px;padding:12px 14px;font-size:12px;color:var(--text2);line-height:1.7;
+}
+.result-label{
+  font-size:10px;font-weight:600;color:var(--text3);
+  text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px;
+}
+
+/* ─── TEMPLATE PAGE ──────────────────────────────────────────── */
+.tmpl-wrap{flex:1;overflow-y:auto;padding:20px}
+.tmpl-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.tcard{
+  background:var(--surface2);border:1px solid var(--border);
+  border-radius:var(--radius);padding:14px;cursor:pointer;
+  transition:var(--transition);position:relative;overflow:hidden;
+}
+.tcard::after{
+  content:'';position:absolute;inset:0;border-radius:inherit;
+  background:linear-gradient(135deg,rgba(167,139,250,.08),transparent);
+  opacity:0;transition:opacity var(--transition);
+}
+.tcard:hover{border-color:var(--border2);transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.tcard:hover::after{opacity:1}
+.tcard.active{border-color:var(--gen);box-shadow:0 0 0 2px rgba(167,139,250,.15),0 8px 24px rgba(0,0,0,.3)}
+.tcard.active::after{opacity:1}
+.tcard-icon{font-size:24px;margin-bottom:8px}
+.tcard-name{font-size:12.5px;font-weight:600;color:var(--text);margin-bottom:3px}
+.tcard-desc{font-size:11px;color:var(--text2);line-height:1.45}
+
+.gen-btn{
+  width:100%;padding:10px;border-radius:10px;border:none;
+  background:linear-gradient(135deg,var(--gen),#7c3aed);
+  color:#fff;font-size:13px;font-weight:600;cursor:pointer;
+  font-family:'Syne',sans-serif;margin-bottom:14px;transition:var(--transition);
+  box-shadow:0 4px 20px rgba(167,139,250,.3);letter-spacing:.02em;
+}
+.gen-btn:hover:not(:disabled){opacity:.9;transform:translateY(-1px);box-shadow:0 6px 28px rgba(167,139,250,.45)}
+.gen-btn:active:not(:disabled){transform:translateY(0)}
+.gen-btn:disabled{background:var(--surface2);color:var(--text3);cursor:not-allowed;box-shadow:none}
+
+.tmpl-output{
+  background:var(--surface2);border:1px solid var(--border);
+  border-radius:var(--radius);padding:16px;animation:fadePageIn .2s ease;
+}
+.tmpl-out-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.tmpl-out-title{font-size:13px;font-weight:600;color:var(--text)}
+.copy-btn{
+  height:30px;padding:0 12px;border-radius:8px;
+  border:1px solid var(--border);background:transparent;
+  font-size:11px;color:var(--text2);cursor:pointer;font-family:'Inter',sans-serif;
+  transition:var(--transition);
+}
+.copy-btn:hover{background:var(--surface3);color:var(--text);border-color:var(--border2)}
+.tmpl-text{
+  font-size:12px;line-height:1.8;color:var(--text2);
+  max-height:300px;overflow-y:auto;background:var(--surface3);
+  border-radius:9px;padding:14px;border:1px solid var(--border);
+}
+
+/* ─── MARKDOWN RENDERING ─────────────────────────────────────── */
+.bubble.ai .md-body{line-height:1.75;color:var(--text)}
+.bubble.ai .md-body h1,.bubble.ai .md-body h2,.bubble.ai .md-body h3{
+  font-family:'Syne',sans-serif;font-weight:700;color:var(--text);
+  margin:14px 0 6px;line-height:1.3;
+}
+.bubble.ai .md-body h1{font-size:16px;border-bottom:1px solid var(--border);padding-bottom:6px}
+.bubble.ai .md-body h2{font-size:14.5px;color:var(--gold)}
+.bubble.ai .md-body h3{font-size:13.5px}
+.bubble.ai .md-body p{margin:6px 0;font-size:13px}
+.bubble.ai .md-body ul,.bubble.ai .md-body ol{margin:6px 0 6px 18px;font-size:13px}
+.bubble.ai .md-body li{margin:3px 0;line-height:1.6}
+.bubble.ai .md-body strong{color:var(--text);font-weight:600}
+.bubble.ai .md-body em{color:var(--text2);font-style:italic}
+.bubble.ai .md-body code{
+  background:var(--surface3);border:1px solid var(--border);
+  border-radius:5px;padding:1px 6px;font-size:11.5px;
+  font-family:'Courier New',monospace;color:var(--gold2);
+}
+.bubble.ai .md-body pre{
+  background:var(--surface3);border:1px solid var(--border);
+  border-radius:10px;padding:14px;margin:10px 0;overflow-x:auto;
+}
+.bubble.ai .md-body pre code{
+  background:none;border:none;padding:0;
+  font-size:12px;color:var(--fin);
+}
+.bubble.ai .md-body blockquote{
+  border-left:3px solid var(--gold);padding:6px 12px;
+  margin:8px 0;color:var(--text2);font-style:italic;
+  background:var(--gold-glow2);border-radius:0 8px 8px 0;
+}
+.bubble.ai .md-body hr{border:none;border-top:1px solid var(--border);margin:12px 0}
+.bubble.ai .md-body table{
+  width:100%;border-collapse:collapse;font-size:12px;margin:10px 0;
+  border-radius:8px;overflow:hidden;
+}
+.bubble.ai .md-body th{
+  background:var(--surface3);color:var(--gold);font-weight:600;
+  padding:8px 12px;text-align:left;border-bottom:1px solid var(--border2);
+  font-size:11px;letter-spacing:.04em;text-transform:uppercase;
+}
+.bubble.ai .md-body td{
+  padding:7px 12px;border-bottom:1px solid var(--border);
+  color:var(--text2);vertical-align:top;
+}
+.bubble.ai .md-body tr:last-child td{border-bottom:none}
+.bubble.ai .md-body tr:hover td{background:var(--surface3)}
+.bubble.ai .md-body a{color:var(--hc);text-decoration:none}
+.bubble.ai .md-body a:hover{text-decoration:underline}
+
+/* ─── DOWNLOAD ACTION BAR ────────────────────────────────────── */
+.dl-bar{
+  display:flex;align-items:center;gap:6px;margin-top:10px;
+  padding-top:10px;border-top:1px solid var(--border);flex-wrap:wrap;
+}
+.dl-label{font-size:10px;color:var(--text3);font-weight:500;letter-spacing:.06em;text-transform:uppercase;margin-right:2px}
+.dl-btn{
+  display:flex;align-items:center;gap:5px;padding:4px 10px;
+  border-radius:7px;border:1px solid var(--border);background:var(--surface3);
+  color:var(--text2);font-size:11px;font-family:'Inter',sans-serif;
+  cursor:pointer;transition:var(--transition);font-weight:500;
+}
+.dl-btn:hover{border-color:var(--border2);color:var(--text);background:var(--surface2)}
+.dl-btn.txt:hover{border-color:rgba(79,142,247,.4);color:var(--hc)}
+.dl-btn.docx:hover{border-color:rgba(34,201,142,.4);color:var(--fin)}
+.dl-btn.pdf:hover{border-color:rgba(212,168,67,.4);color:var(--gold)}
+.dl-btn.csv:hover{border-color:rgba(167,139,250,.4);color:var(--gen)}
+
+/* ─── FOOTER ─────────────────────────────────────────────────── */
+#page-footer{
+  text-align:center;padding:6px 0 8px;font-size:10.5px;color:var(--text3);
+  background:var(--surface);border-top:1px solid var(--border);flex-shrink:0;
+}
+#page-footer span{color:var(--gold);opacity:.7}
+
+/* ─── LOADING OVERLAY ────────────────────────────────────────── */
+#loading-overlay{
+  position:fixed;inset:0;background:var(--bg);z-index:100;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;
+  animation:fadeOut .4s ease .8s forwards;
+  pointer-events:none;
+}
+@keyframes fadeOut{to{opacity:0;visibility:hidden}}
+.loader-logo{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;letter-spacing:-.04em;color:transparent;background:linear-gradient(135deg,var(--gold2),var(--gold));-webkit-background-clip:text;background-clip:text}
+.loader-bar{width:200px;height:2px;background:var(--surface2);border-radius:99px;overflow:hidden}
+.loader-progress{height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));border-radius:99px;animation:load-bar .8s ease forwards}
+@keyframes load-bar{from{width:0}to{width:100%}}
+.loader-sub{font-size:12px;color:var(--text3);letter-spacing:.06em;text-transform:uppercase}
+
+/* ─── GLOW ACCENTS ───────────────────────────────────────────── */
+.glow-ring{
+  position:absolute;pointer-events:none;border-radius:50%;filter:blur(60px);opacity:.07;
+}
+
+/* ─── RESPONSIVE ─────────────────────────────────────────────── */
+@media(max-width:700px){
+  #sidebar{display:none}
+  .field-row{grid-template-columns:1fr}
+  .tmpl-grid{grid-template-columns:1fr}
+  .nav-tabs{gap:2px}
+  .ntab{padding:5px 9px;font-size:11px}
+  .ai-status .status-label{display:none}
+  #header{padding:0 12px}
+}
+@media(max-width:480px){
+  #header{gap:8px}
+  .hname{font-size:13px}
+  .ntab{padding:4px 7px}
+}
+</style>
+</head>
+<body>
+
+<!-- Loading -->
+<div id="loading-overlay">
+  <div class="loader-logo">MR.R AI</div>
+  <div class="loader-bar"><div class="loader-progress"></div></div>
+  <div class="loader-sub">Initializing AI Engine…</div>
+</div>
+
+<!-- Particles -->
+<div id="particles"></div>
+
+<!-- Glow accents -->
+<div class="glow-ring" style="width:600px;height:600px;background:var(--gold);top:-300px;right:-100px"></div>
+<div class="glow-ring" style="width:400px;height:400px;background:var(--hc);bottom:-200px;left:-100px"></div>
+
+<div id="app">
+  <!-- HEADER -->
+  <div id="header">
+    <div class="hlogo" id="hlogo">👥</div>
+    <div class="htitle">
+      <div class="hname">MR.R AI</div>
+      <div class="hsub" id="hsub">Human Capital</div>
+    </div>
+    <div class="ai-status connecting" id="ai-status">
+      <div class="status-dot"></div>
+      <span class="status-label" id="status-text">Connecting…</span>
+    </div>
+    <div class="nav-tabs">
+      <button class="ntab active" id="tab-hc" onclick="switchMode('hc',this)">👥 HC</button>
+      <button class="ntab" id="tab-finance" onclick="switchMode('finance',this)">📊 Finance</button>
+      <button class="ntab" id="tab-general" onclick="switchMode('general',this)">💼 Umum</button>
+      <button class="ntab special-calc" id="tab-calc" onclick="showPage('calc',this)" style="margin-left:6px">🧮 PPh 21</button>
+      <button class="ntab special-tmpl" id="tab-tmpl" onclick="showPage('tmpl',this)">📄 Template</button>
+    </div>
+  </div>
+
+  <div id="body">
+    <!-- SIDEBAR -->
+    <div id="sidebar">
+      <div class="sb-section">Topik Cepat</div>
+      <div class="topic-list" id="topic-list"></div>
+      <div class="sb-footer">
+        <div class="mode-badge" id="mode-badge">
+          <div class="mb-label">Mode Aktif</div>
+          <div class="mb-name"><span class="mb-dot" id="badge-dot"></span><span id="badge-sub">Human Capital</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="pages">
+      <!-- CHAT PAGE -->
+      <div class="page active" id="page-chat">
+        <div id="messages"></div>
+        <div id="chips"></div>
+        <div id="input-wrap">
+          <textarea id="txt" rows="1" placeholder="Tanyakan seputar Human Capital…"></textarea>
+          <button class="sbtn" id="send-btn" onclick="sendMsg()" disabled title="Kirim (Enter)">↑</button>
+          <button class="export-btn" onclick="exportChat()" title="Ekspor percakapan">⬇ Ekspor</button>
+        </div>
+      </div>
+
+      <!-- KALKULATOR PPh 21 -->
+      <div class="page" id="page-calc">
+        <div class="calc-wrap">
+          <div class="calc-card">
+            <div class="calc-title">🧮 <span>Kalkulator PPh 21</span> — Karyawan</div>
+            <div class="field-row">
+              <div class="field"><label>Gaji Pokok (Rp)</label><input type="number" id="c-gaji" placeholder="5.000.000" value="8000000"></div>
+              <div class="field"><label>Tunjangan Tetap (Rp)</label><input type="number" id="c-tunj" placeholder="0" value="2000000"></div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label>Status PTKP</label>
+                <select id="c-ptkp">
+                  <option value="54000000">TK/0 — Rp 54.000.000</option>
+                  <option value="58500000">K/0 — Rp 58.500.000</option>
+                  <option value="63000000" selected>K/1 — Rp 63.000.000</option>
+                  <option value="67500000">K/2 — Rp 67.500.000</option>
+                  <option value="72000000">K/3 — Rp 72.000.000</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Biaya Jabatan</label>
+                <select id="c-bj">
+                  <option value="1">Ya (5%, maks Rp 500rb/bln)</option>
+                  <option value="0">Tidak</option>
+                </select>
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field"><label>BPJS Ketenagakerjaan (%)</label><input type="number" id="c-bpjstk" value="2" step="0.1" min="0" max="10"></div>
+              <div class="field"><label>BPJS Kesehatan (%)</label><input type="number" id="c-bpjskes" value="1" step="0.1" min="0" max="5"></div>
+            </div>
+            <button class="calc-btn" onclick="hitungPph()">⚡ Hitung PPh 21</button>
+            <div id="calc-result" style="margin-top:16px;display:none"></div>
+          </div>
+          <div class="info-box">
+            ℹ️ <strong style="color:var(--gold)">Tarif PPh 21 berlaku:</strong> 5% (s.d Rp 60 juta) · 15% (Rp 60–250 juta) · 25% (Rp 250–500 juta) · 30% (di atas Rp 500 juta). Perhitungan berdasarkan penghasilan neto setahun dikurangi PTKP.
+          </div>
+        </div>
+      </div>
+
+      <!-- TEMPLATE GENERATOR -->
+      <div class="page" id="page-tmpl">
+        <div class="tmpl-wrap">
+          <div class="tmpl-grid" id="tmpl-grid"></div>
+          <button class="gen-btn" id="gen-btn" onclick="generateTemplate()" disabled>✨ Generate Template dengan AI</button>
+          <div class="tmpl-output" id="tmpl-output" style="display:none">
+            <div class="tmpl-out-header">
+              <div class="tmpl-out-title" id="tmpl-out-title">Template</div>
+              <button class="copy-btn" onclick="copyTemplate()">⎘ Salin</button>
+            </div>
+            <div class="tmpl-text" id="tmpl-text"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="page-footer">MR.R AI &nbsp;·&nbsp; HC & Finance &nbsp;·&nbsp; Powered by <span>Robby Andika</span></div>
+</div>
+
+<script>
+/* ── DATA ────────────────────────────────────────────────────── */
+const MODES = {
+  hc:{
+    label:'Human Capital',icon:'👥',
+    color:'#4f8ef7',dim:'rgba(79,142,247,0.12)',border:'rgba(79,142,247,0.3)',
+    system:`Kamu adalah asisten profesional senior Human Capital / HR Indonesia. Bantu dengan rekrutmen, onboarding, KPI/OKR, PPh 21, UU Cipta Kerja, UMR, BPJS, PKWT/PKWTT, cuti, pelatihan, PHK, dan administrasi HC. Jawab Bahasa Indonesia, profesional, terstruktur, praktis. Gunakan poin-poin, contoh, dan template bila relevan.`,
+    topics:[
+      {icon:'🔍',label:'Rekrutmen & seleksi',prompt:'Bantu buat alur rekrutmen yang efektif dan efisien'},
+      {icon:'📄',label:'Kontrak PKWT/PKWTT',prompt:'Jelaskan perbedaan PKWT dan PKWTT beserta contoh klausulnya'},
+      {icon:'📊',label:'Penilaian KPI',prompt:'Bantu rancang sistem penilaian KPI karyawan yang objektif'},
+      {icon:'💰',label:'Hitung PPh 21',prompt:'Cara menghitung PPh 21 karyawan sesuai aturan terbaru?'},
+      {icon:'🛡️',label:'BPJS & regulasi',prompt:'Kewajiban BPJS Ketenagakerjaan dan Kesehatan untuk perusahaan'},
+      {icon:'📅',label:'Kebijakan cuti',prompt:'Template kebijakan cuti tahunan sesuai UU Ketenagakerjaan'},
+      {icon:'🤝',label:'Onboarding karyawan',prompt:'Checklist onboarding karyawan baru yang komprehensif'},
+      {icon:'📝',label:'Surat peringatan',prompt:'Template surat peringatan SP1 sesuai regulasi ketenagakerjaan'},
+    ]},
+  finance:{
+    label:'Finance & Accounting',icon:'📊',
+    color:'#22c98e',dim:'rgba(34,201,142,0.12)',border:'rgba(34,201,142,0.3)',
+    system:`Kamu adalah asisten profesional senior Finance & Accounting Indonesia. Bantu dengan laporan keuangan (PSAK/SAK ETAP), jurnal akuntansi, rekonsiliasi bank, pajak (PPh Badan, PPN, PPh 21, PPh 23), budgeting, analisis rasio, AR/AP, cash flow, dan persiapan audit. Jawab Bahasa Indonesia, profesional, terstruktur. Sertakan rumus, jurnal, contoh angka bila membantu.`,
+    topics:[
+      {icon:'📋',label:'Laporan keuangan',prompt:'Komponen laporan keuangan lengkap sesuai PSAK'},
+      {icon:'📒',label:'Jurnal akuntansi',prompt:'Jurnal akuntansi untuk transaksi penjualan dan pembelian'},
+      {icon:'🧾',label:'Perhitungan PPN',prompt:'Cara menghitung PPN dan membuat faktur pajak yang benar'},
+      {icon:'📈',label:'Budgeting & forecast',prompt:'Template anggaran tahunan perusahaan yang komprehensif'},
+      {icon:'🔄',label:'Rekonsiliasi bank',prompt:'Langkah-langkah rekonsiliasi bank beserta contohnya'},
+      {icon:'📐',label:'Analisis rasio',prompt:'Rasio keuangan penting dan cara interpretasinya'},
+      {icon:'💳',label:'Manajemen AR/AP',prompt:'SOP pengelolaan piutang dan hutang yang efektif'},
+      {icon:'🔍',label:'Persiapan audit',prompt:'Yang harus disiapkan untuk menghadapi audit eksternal'},
+    ]},
+  general:{
+    label:'Umum & Administrasi',icon:'💼',
+    color:'#a78bfa',dim:'rgba(167,139,250,0.12)',border:'rgba(167,139,250,0.3)',
+    system:`Kamu adalah asisten kerja profesional untuk karyawan HC dan Finance. Bantu dengan email profesional, notulen rapat, laporan, presentasi, memo, komunikasi bisnis, koordinasi divisi, dan produktivitas. Jawab Bahasa Indonesia, hangat, profesional, langsung ke inti. Sertakan template dan draf siap pakai bila diminta.`,
+    topics:[
+      {icon:'✉️',label:'Email profesional',prompt:'Tulis email profesional follow-up meeting dengan klien'},
+      {icon:'📝',label:'Notulen rapat',prompt:'Template notulen rapat yang lengkap dan terstruktur'},
+      {icon:'📋',label:'Laporan kerja',prompt:'Template laporan kerja bulanan divisi HC dan Finance'},
+      {icon:'🗓️',label:'Agenda meeting',prompt:'Susun agenda meeting bulanan yang efektif untuk tim'},
+      {icon:'📊',label:'Struktur presentasi',prompt:'Struktur presentasi baik untuk laporan manajemen'},
+      {icon:'📌',label:'Memo internal',prompt:'Template memo internal untuk pengumuman kebijakan'},
+      {icon:'✅',label:'Checklist tugas',prompt:'Checklist tugas bulanan untuk divisi HC dan Finance'},
+      {icon:'🤝',label:'Komunikasi lintas divisi',prompt:'Tips komunikasi efektif antara HC, Finance, dan divisi lain'},
+    ]}
+};
+
+const TEMPLATES = [
+  {icon:'📋',name:'Kontrak Kerja PKWT',desc:'Perjanjian kerja waktu tertentu',key:'pkwt'},
+  {icon:'⚠️',name:'Surat Peringatan SP1',desc:'Surat teguran pertama karyawan',key:'sp1'},
+  {icon:'🏖️',name:'Form Pengajuan Cuti',desc:'Formulir permohonan cuti karyawan',key:'cuti'},
+  {icon:'📊',name:'Template KPI Review',desc:'Formulir penilaian kinerja karyawan',key:'kpi'},
+  {icon:'💰',name:'Slip Gaji Karyawan',desc:'Format slip gaji bulanan',key:'slip'},
+  {icon:'📒',name:'Jurnal Akuntansi',desc:'Template jurnal umum bulanan',key:'jurnal'},
+  {icon:'📧',name:'Email Penawaran Kerja',desc:'Surat penawaran resmi ke kandidat',key:'offer'},
+  {icon:'📝',name:'Notulen Rapat',desc:'Template notulensi rapat resmi',key:'notulen'},
+];
+
+const TMPL_PROMPTS = {
+  pkwt:`Buatkan template Surat Perjanjian Kerja Waktu Tertentu (PKWT) yang lengkap dan sesuai UU Ketenagakerjaan Indonesia. Format siap pakai dengan placeholder [NAMA], [JABATAN], dll.`,
+  sp1:`Buatkan template Surat Peringatan Pertama (SP1) untuk karyawan yang melanggar peraturan. Format resmi, sesuai regulasi ketenagakerjaan, siap pakai dengan placeholder.`,
+  cuti:`Buatkan template Form Pengajuan Cuti karyawan yang lengkap, meliputi: data karyawan, jenis cuti, tanggal, alasan, kolom persetujuan atasan dan HR.`,
+  kpi:`Buatkan template formulir KPI Review karyawan lengkap: data karyawan, daftar KPI dengan target dan realisasi, skala penilaian, kolom komentar, dan tanda tangan.`,
+  slip:`Buatkan template Slip Gaji bulanan yang profesional: data karyawan, rincian gaji pokok, tunjangan, potongan (BPJS, PPh 21), dan gaji bersih. Format rapi dan siap pakai.`,
+  jurnal:`Buatkan template Jurnal Umum Akuntansi bulanan yang lengkap: header perusahaan, kolom tanggal/no bukti/keterangan/debet/kredit, dan baris total.`,
+  offer:`Buatkan template Email Penawaran Kerja resmi (Offering Letter) kepada kandidat yang diterima, mencakup posisi, gaji, fasilitas, tanggal mulai, dan instruksi konfirmasi.`,
+  notulen:`Buatkan template Notulen Rapat profesional: header (judul, tanggal, tempat, peserta), agenda, hasil pembahasan per poin, keputusan, dan action item dengan penanggung jawab.`,
+};
+
+const WELCOME = {
+  hc:'Selamat datang di MR.R AI 👋\n\nSaya siap membantu kebutuhan Human Capital Anda — rekrutmen, penggajian, KPI, regulasi, dan administrasi HC.\n\nPilih topik di sidebar atau ketik pertanyaan langsung.',
+  finance:'Selamat datang di MR.R AI 👋\n\nSaya siap membantu Finance & Accounting Anda — laporan keuangan, jurnal, pajak, budgeting, dan analisis keuangan.\n\nPilih topik di sidebar atau ketik pertanyaan langsung.',
+  general:'Selamat datang di MR.R AI 👋\n\nSaya siap bantu kebutuhan administrasi kerja Anda — email, notulen, laporan, memo, dan komunikasi profesional.\n\nPilih topik di sidebar atau ketik pertanyaan langsung.'
+};
+
+/* ── STATE ───────────────────────────────────────────────────── */
+let currentMode = 'hc';
+let history = [];
+let selectedTmpl = null;
+let aiOnline = false;
+
+const msgsEl = document.getElementById('messages');
+const txtEl = document.getElementById('txt');
+const sendBtn = document.getElementById('send-btn');
+const chipsEl = document.getElementById('chips');
+
+/* ── PARTICLES ───────────────────────────────────────────────── */
+function initParticles() {
+  const container = document.getElementById('particles');
+  const colors = ['#d4a843','#4f8ef7','#22c98e','#a78bfa'];
+  for(let i=0;i<18;i++){
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const size = Math.random()*3+1;
+    p.style.cssText = `
+      width:${size}px;height:${size}px;
+      left:${Math.random()*100}%;
+      background:${colors[Math.floor(Math.random()*colors.length)]};
+      animation-duration:${Math.random()*20+15}s;
+      animation-delay:${Math.random()*15}s;
+    `;
+    container.appendChild(p);
+  }
+}
+
+/* ── AI STATUS ───────────────────────────────────────────────── */
+function setStatus(state){
+  const el = document.getElementById('ai-status');
+  const txt = document.getElementById('status-text');
+  el.className = 'ai-status ' + state;
+  const labels = {online:'AI Online',connecting:'Connecting…',offline:'AI Offline'};
+  txt.textContent = labels[state]||state;
+  aiOnline = state === 'online';
+}
+
+async function checkAIStatus(){
+  setStatus('connecting');
+  try {
+    const r = await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:5,messages:[{role:'user',content:'hi'}]})
+    });
+    setStatus(r.ok||r.status===401?'online':'offline');
+  } catch(e){ setStatus('offline'); }
+}
+
+/* ── MODE / PAGE ─────────────────────────────────────────────── */
+function applyMode(){
+  const m = MODES[currentMode];
+  document.getElementById('hlogo').textContent = m.icon;
+  document.getElementById('hlogo').style.background = m.dim;
+  document.getElementById('hlogo').style.borderColor = m.border;
+  document.getElementById('hsub').textContent = m.label;
+  document.getElementById('badge-sub').textContent = m.label;
+  document.getElementById('badge-dot').style.background = m.color;
+  document.getElementById('txt').placeholder = `Tanyakan seputar ${m.label}…`;
+  document.getElementById('txt').style.setProperty('--accent-color',m.color);
+  document.documentElement.style.setProperty('--accent-color',m.color);
+  sendBtn.style.background = `linear-gradient(135deg,${m.color},${m.color}cc)`;
+  sendBtn.style.boxShadow = `0 4px 20px ${m.dim}`;
+
+  const tl = document.getElementById('topic-list');
+  tl.innerHTML='';
+  m.topics.forEach(t=>{
+    const b=document.createElement('button');
+    b.className='tbtn';
+    b.style.setProperty('--accent',m.color);
+    b.innerHTML=`<span style="font-size:14px;flex-shrink:0">${t.icon}</span><span>${t.label}</span>`;
+    b.onclick=()=>sendMsg(t.prompt);
+    tl.appendChild(b);
+  });
+
+  // update chips color
+  document.querySelectorAll('.chip').forEach(c=>c.style.setProperty('--accent-color',m.color));
+}
+
+function showPage(page,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  document.querySelectorAll('.ntab').forEach(t=>t.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  if(page==='tmpl') renderTmplGrid();
+}
+
+function switchMode(mode,btn){
+  currentMode=mode;
+  history=[];
+  document.querySelectorAll('.ntab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  applyMode();
+  showPage('chat',null);
+  btn.classList.add('active');
+  msgsEl.innerHTML='';
+  chipsEl.innerHTML='';
+  addAiMsg(WELCOME[mode], false);
+  renderChips();
+}
+
+/* ── MESSAGES ────────────────────────────────────────────────── */
+function addAiMsg(text, showDownload){
+  const m=MODES[currentMode];
+  const msgIndex = Date.now();
+  const slug = `msg_${msgIndex}`;
+  if(showDownload) msgStore[slug] = text;
+  const dlBar = showDownload ? buildDownloadBar(text, msgIndex) : '';
+  const d=document.createElement('div');
+  d.className='msg ai';
+  d.innerHTML=`<div class="av" style="background:${m.dim};border-color:${m.border}">${m.icon}</div><div class="bubble ai">${renderMd(text)}${dlBar}</div>`;
+  msgsEl.appendChild(d);
+  msgsEl.scrollTop=msgsEl.scrollHeight;
+}
+
+function addUserMsg(text){
+  const m=MODES[currentMode];
+  const d=document.createElement('div');
+  d.className='msg user';
+  d.innerHTML=`<div class="av" style="background:${m.color};border-color:transparent;color:#000;font-size:11px;font-weight:700">HC</div><div class="bubble user" style="background:linear-gradient(135deg,${m.color},${m.color}bb)">${escHtml(text)}</div>`;
+  msgsEl.appendChild(d);
+  msgsEl.scrollTop=msgsEl.scrollHeight;
+}
+
+function showTyping(){
+  const m=MODES[currentMode];
+  const d=document.createElement('div');
+  d.className='msg ai'; d.id='typing-el';
+  d.innerHTML=`<div class="av" style="background:${m.dim};border-color:${m.border}">${m.icon}</div><div class="bubble ai"><div class="dot-t"><span></span><span></span><span></span></div></div>`;
+  msgsEl.appendChild(d);
+  msgsEl.scrollTop=msgsEl.scrollHeight;
+}
+
+function renderChips(){
+  chipsEl.innerHTML='';
+  if(msgsEl.children.length>1) return;
+  const m=MODES[currentMode];
+  MODES[currentMode].topics.slice(0,4).forEach(t=>{
+    const c=document.createElement('button');
+    c.className='chip';
+    c.style.setProperty('--accent-color',m.color);
+    c.innerHTML=`${t.icon} ${t.label}`;
+    c.onclick=()=>{chipsEl.innerHTML='';sendMsg(t.prompt);};
+    chipsEl.appendChild(c);
+  });
+}
+
+function escHtml(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+
+/* ── MARKDOWN RENDER ─────────────────────────────────────────── */
+function renderMd(text){
+  if(typeof marked==='undefined') return `<div class="md-body" style="white-space:pre-wrap">${escHtml(text)}</div>`;
+  marked.setOptions({breaks:true,gfm:true});
+  return `<div class="md-body">${marked.parse(text)}</div>`;
+}
+
+/* ── DETECT CONTENT TYPE ─────────────────────────────────────── */
+function detectFormats(text){
+  const hasTable = /\|.+\|/.test(text);
+  const hasCode = /```/.test(text);
+  const isLong = text.length > 300;
+  const formats = [];
+  if(isLong || hasCode || hasTable){
+    formats.push({key:'txt',label:'TXT',icon:'📄'});
+    formats.push({key:'docx',label:'Word',icon:'📝'});
+    formats.push({key:'pdf',label:'PDF',icon:'🖨️'});
+    if(hasTable) formats.push({key:'csv',label:'CSV',icon:'📊'});
+  }
+  return formats;
+}
+
+/* ── DOWNLOAD FUNCTIONS ──────────────────────────────────────── */
+function downloadTxt(text, filename){
+  const blob = new Blob([text], {type:'text/plain;charset=utf-8'});
+  triggerDownload(URL.createObjectURL(blob), filename+'.txt');
+}
+
+function downloadDocx(text, filename){
+  // Build clean HTML for Word-compatible document
+  const md = typeof marked!=='undefined' ? marked.parse(text) : text.replace(/\n/g,'<br>');
+  const html = `<!DOCTYPE html>
+<html xmlns:o="urn:schemas-microsoft-com:office:office"
+      xmlns:w="urn:schemas-microsoft-com:office:word"
+      xmlns="http://www.w3.org/TR/REC-html40">
+<head><meta charset="utf-8">
+<style>
+  body{font-family:Calibri,Arial,sans-serif;font-size:11pt;color:#1a1a1a;margin:2cm}
+  h1{font-size:16pt;color:#1a1a1a;border-bottom:1pt solid #ccc;padding-bottom:6pt}
+  h2{font-size:13pt;color:#2563eb}
+  h3{font-size:12pt;color:#374151}
+  table{border-collapse:collapse;width:100%;margin:10pt 0}
+  th{background:#f3f4f6;font-weight:bold;padding:6pt 10pt;border:1pt solid #d1d5db;font-size:10pt}
+  td{padding:5pt 10pt;border:1pt solid #d1d5db;font-size:10pt;vertical-align:top}
+  code,pre{font-family:Courier New,monospace;background:#f9fafb;padding:2pt 4pt;font-size:10pt}
+  pre{display:block;padding:8pt;border:1pt solid #e5e7eb;margin:8pt 0}
+  blockquote{border-left:3pt solid #d97706;padding:4pt 10pt;color:#6b7280;margin:8pt 0}
+  p{margin:4pt 0;line-height:1.6}
+  ul,ol{margin:4pt 0 4pt 18pt}
+  li{margin:2pt 0}
+</style>
+</head><body>${md}</body></html>`;
+  const blob = new Blob(['\ufeff'+html],{type:'application/msword;charset=utf-8'});
+  triggerDownload(URL.createObjectURL(blob), filename+'.doc');
+}
+
+function downloadPdf(text, filename){
+  // Open print dialog with styled content — native browser PDF save
+  const md = typeof marked!=='undefined' ? marked.parse(text) : text.replace(/\n/g,'<br>');
+  const win = window.open('','_blank','width=800,height=900');
+  if(!win){alert('Izinkan popup untuk unduh PDF.');return;}
+  win.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8">
+<title>${filename}</title>
+<style>
+  *{box-sizing:border-box}
+  body{font-family:Calibri,Arial,sans-serif;font-size:11pt;color:#111;margin:0;padding:2cm}
+  h1{font-size:18pt;border-bottom:1pt solid #ccc;padding-bottom:6pt;margin-bottom:10pt}
+  h2{font-size:14pt;color:#1d4ed8;margin-top:14pt}
+  h3{font-size:12pt;color:#374151}
+  table{border-collapse:collapse;width:100%;margin:10pt 0;page-break-inside:avoid}
+  th{background:#f3f4f6;font-weight:bold;padding:6pt 10pt;border:1pt solid #ccc;text-align:left}
+  td{padding:5pt 10pt;border:1pt solid #ddd;vertical-align:top}
+  code{font-family:'Courier New',monospace;background:#f9fafb;padding:1pt 4pt;border-radius:3pt}
+  pre{background:#f9fafb;border:1pt solid #e5e7eb;padding:8pt;border-radius:4pt;overflow-x:auto;page-break-inside:avoid}
+  pre code{background:none;padding:0}
+  blockquote{border-left:3pt solid #d97706;padding:4pt 12pt;color:#6b7280;margin:8pt 0}
+  p{margin:4pt 0;line-height:1.65}
+  ul,ol{margin:4pt 0 4pt 18pt}li{margin:2pt 0}
+  .footer{position:fixed;bottom:1cm;right:1cm;font-size:8pt;color:#9ca3af}
+  @media print{body{margin:0;padding:1.5cm}.footer{display:block}}
+</style></head><body>
+${md}
+<div class="footer">MR.R AI · ${new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})}</div>
+<script>window.onload=()=>{window.print();}<\/script>
+</body></html>`);
+  win.document.close();
+}
+
+function downloadCsv(text, filename){
+  // Extract first markdown table found
+  const lines = text.split('\n');
+  const tableLines = [];
+  let inTable = false;
+  lines.forEach(l=>{
+    if(/^\|/.test(l.trim())){inTable=true; if(!/^[\|\-\s]+$/.test(l.trim())) tableLines.push(l);}
+    else if(inTable) inTable=false;
+  });
+  if(!tableLines.length){downloadTxt(text,filename);return;}
+  const csv = tableLines.map(row=>
+    row.split('|').filter((_,i,a)=>i>0&&i<a.length-1)
+      .map(c=>'"'+c.trim().replace(/"/g,'""')+'"').join(',')
+  ).join('\n');
+  const blob = new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});
+  triggerDownload(URL.createObjectURL(blob), filename+'.csv');
+}
+
+function triggerDownload(url, name){
+  const a=document.createElement('a');a.href=url;a.download=name;a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),5000);
+}
+
+function buildDownloadBar(text, msgIndex){
+  const formats = detectFormats(text);
+  if(!formats.length) return '';
+  const slug = `msg_${msgIndex}_${Date.now()}`;
+  const btns = formats.map(f=>`
+    <button class="dl-btn ${f.key}" onclick="handleDownload('${f.key}','${slug}')">
+      ${f.icon} ${f.label}
+    </button>`).join('');
+  return `<div class="dl-bar"><span class="dl-label">Unduh</span>${btns}</div>`;
+}
+
+// Store text per message for download
+const msgStore = {};
+
+function handleDownload(fmt, slug){
+  const text = msgStore[slug]||'';
+  const filename = `MR.R-ai-${slug}`;
+  if(fmt==='txt') downloadTxt(text,filename);
+  else if(fmt==='docx') downloadDocx(text,filename);
+  else if(fmt==='pdf') downloadPdf(text,filename);
+  else if(fmt==='csv') downloadCsv(text,filename);
+}
+
+/* ── SEND ────────────────────────────────────────────────────── */
+async function sendMsg(preset){
+  const val=(preset||txtEl.value).trim();
+  if(!val) return;
+  txtEl.value=''; txtEl.style.height='auto';
+  sendBtn.disabled=true; chipsEl.innerHTML='';
+  addUserMsg(val);
+  history.push({role:'user',content:val});
+  showTyping();
+
+  try {
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',max_tokens:2048,
+        system:MODES[currentMode].system,
+        messages:history
+      })
+    });
+    const data=await res.json();
+    const reply=data.content?.[0]?.text||'Maaf, terjadi kesalahan. Silakan coba lagi.';
+    history.push({role:'assistant',content:reply});
+
+    const el=document.getElementById('typing-el');
+    if(el){
+      el.id='';
+      const msgIndex = Date.now();
+      const slug = `msg_${msgIndex}`;
+      msgStore[slug] = reply;
+      const dlBar = buildDownloadBar(reply, msgIndex);
+      el.querySelector('.bubble').innerHTML = renderMd(reply) + dlBar;
+      msgsEl.scrollTop=msgsEl.scrollHeight;
+    }
+    setStatus('online');
+  } catch(e){
+    const el=document.getElementById('typing-el');
+    if(el){el.id='';el.querySelector('.bubble').innerHTML='<div class="md-body">⚠️ Error koneksi. Periksa jaringan dan coba lagi.</div>';}
+    setStatus('offline');
+  }
+  sendBtn.disabled=false; txtEl.focus();
+}
+
+txtEl.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMsg();}});
+txtEl.addEventListener('input',()=>{
+  sendBtn.disabled=!txtEl.value.trim();
+  txtEl.style.height='auto';
+  txtEl.style.height=Math.min(txtEl.scrollHeight,120)+'px';
+});
+
+/* ── EXPORT ──────────────────────────────────────────────────── */
+function exportChat(){
+  if(!history.length){alert('Belum ada percakapan untuk diekspor.');return;}
+  let txt=`MR.R AI — Ekspor Percakapan\nMode: ${MODES[currentMode].label}\nTanggal: ${new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})}\n${'='.repeat(50)}\n\n`;
+  history.forEach(h=>{txt+=`[${h.role==='user'?'SAYA':'MR.R AI'}]\n${h.content}\n\n`;});
+  const a=document.createElement('a');
+  a.href='data:text/plain;charset=utf-8,'+encodeURIComponent(txt);
+  a.download=`MR.R-chat-${Date.now()}.txt`;
+  a.click();
+}
+
+/* ── PPh 21 ──────────────────────────────────────────────────── */
+function hitungPph(){
+  const gaji=parseFloat(document.getElementById('c-gaji').value)||0;
+  const tunj=parseFloat(document.getElementById('c-tunj').value)||0;
+  const ptkp=parseFloat(document.getElementById('c-ptkp').value)||54000000;
+  const bj=parseInt(document.getElementById('c-bj').value)||1;
+  const bpjstk=parseFloat(document.getElementById('c-bpjstk').value)||2;
+  const bpjskes=parseFloat(document.getElementById('c-bpjskes').value)||1;
+
+  const penghasilanBruto=(gaji+tunj)*12;
+  const biayaJabatan=bj?Math.min(penghasilanBruto*0.05,6000000):0;
+  const iuranBPJSTK=(gaji*bpjstk/100)*12;
+  const iuranBPJSKes=(gaji*bpjskes/100)*12;
+  const penghasilanNeto=penghasilanBruto-biayaJabatan-iuranBPJSTK-iuranBPJSKes;
+  const pkpSetahun=Math.max(penghasilanNeto-ptkp,0);
+
+  let pph=0;
+  if(pkpSetahun<=60000000) pph=pkpSetahun*0.05;
+  else if(pkpSetahun<=250000000) pph=3000000+(pkpSetahun-60000000)*0.15;
+  else if(pkpSetahun<=500000000) pph=31500000+(pkpSetahun-250000000)*0.25;
+  else pph=94000000+(pkpSetahun-500000000)*0.30;
+
+  const pphBulan=pph/12;
+  const takehome=gaji+tunj-pphBulan-(gaji*bpjstk/100)-(gaji*bpjskes/100);
+  const fmt=v=>'Rp '+Math.round(v).toLocaleString('id-ID');
+
+  const el=document.getElementById('calc-result');
+  el.style.display='block';
+  el.innerHTML=`
+    <div class="result-label">Hasil Perhitungan</div>
+    <div class="result-grid">
+      <div class="res-item"><div class="res-label">Penghasilan Bruto/Thn</div><div class="res-val">${fmt(penghasilanBruto)}</div></div>
+      <div class="res-item"><div class="res-label">PTKP</div><div class="res-val">${fmt(ptkp)}</div></div>
+      <div class="res-item"><div class="res-label">PKP Setahun</div><div class="res-val gold">${fmt(pkpSetahun)}</div></div>
+      <div class="res-item"><div class="res-label">PPh 21 Setahun</div><div class="res-val red">${fmt(pph)}</div></div>
+      <div class="res-item"><div class="res-label">PPh 21 per Bulan</div><div class="res-val red">${fmt(pphBulan)}</div></div>
+      <div class="res-item"><div class="res-label">Take Home Pay</div><div class="res-val green">${fmt(takehome)}</div></div>
+    </div>`;
+  el.style.animation='fadePageIn .25s ease';
+}
+
+/* ── TEMPLATE ────────────────────────────────────────────────── */
+function renderTmplGrid(){
+  const grid=document.getElementById('tmpl-grid');
+  grid.innerHTML='';
+  TEMPLATES.forEach(t=>{
+    const c=document.createElement('div');
+    c.className='tcard'; c.id='tc-'+t.key;
+    c.innerHTML=`<div class="tcard-icon">${t.icon}</div><div class="tcard-name">${t.name}</div><div class="tcard-desc">${t.desc}</div>`;
+    c.onclick=()=>selectTmpl(t.key);
+    grid.appendChild(c);
+  });
+}
+
+function selectTmpl(key){
+  selectedTmpl=key;
+  document.querySelectorAll('.tcard').forEach(c=>c.classList.remove('active'));
+  document.getElementById('tc-'+key).classList.add('active');
+  document.getElementById('gen-btn').disabled=false;
+  document.getElementById('tmpl-output').style.display='none';
+}
+
+async function generateTemplate(){
+  if(!selectedTmpl) return;
+  const t=TEMPLATES.find(x=>x.key===selectedTmpl);
+  const btn=document.getElementById('gen-btn');
+  btn.disabled=true; btn.textContent='⏳ Generating dengan AI…';
+  document.getElementById('tmpl-output').style.display='none';
+  try {
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',max_tokens:1800,
+        system:'Kamu adalah asisten HR dan Finance profesional Indonesia. Buat template dokumen yang lengkap, profesional, dan siap pakai. Gunakan format yang jelas dengan placeholder [NAMA], [TANGGAL], dll. Jawab hanya dengan isi template, tanpa penjelasan tambahan.',
+        messages:[{role:'user',content:TMPL_PROMPTS[selectedTmpl]}]
+      })
+    });
+    const data=await res.json();
+    const result=data.content?.[0]?.text||'Gagal generate template.';
+
+    // Store for download
+    const slug = `tmpl_${Date.now()}`;
+    msgStore[slug] = result;
+
+    document.getElementById('tmpl-out-title').textContent=t.name;
+    document.getElementById('tmpl-text').innerHTML=renderMd(result);
+
+    // Build download buttons for template
+    const dlHtml = `<div class="dl-bar" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border)">
+      <span class="dl-label">Unduh Template</span>
+      <button class="dl-btn txt" onclick="handleDownload('txt','${slug}')">📄 TXT</button>
+      <button class="dl-btn docx" onclick="handleDownload('docx','${slug}')">📝 Word</button>
+      <button class="dl-btn pdf" onclick="handleDownload('pdf','${slug}')">🖨️ PDF</button>
+    </div>`;
+    document.getElementById('tmpl-out-header').insertAdjacentHTML('afterend', dlHtml.replace('afterend',''));
+
+    // Replace existing dl-bar if present
+    const existing = document.querySelector('#tmpl-output .dl-bar');
+    if(existing) existing.remove();
+    document.getElementById('tmpl-output').insertAdjacentHTML('beforeend', dlHtml);
+
+    document.getElementById('tmpl-output').style.display='block';
+    setStatus('online');
+  } catch(e){
+    document.getElementById('tmpl-out-title').textContent='Error';
+    document.getElementById('tmpl-text').textContent='⚠️ Terjadi error koneksi. Pastikan koneksi aktif dan coba lagi.';
+    document.getElementById('tmpl-output').style.display='block';
+    setStatus('offline');
+  }
+  btn.disabled=false; btn.textContent='✨ Generate Template dengan AI';
+}
+
+function copyTemplate(){
+  const el=document.getElementById('tmpl-text');
+  const text=el.innerText||el.textContent;
+  navigator.clipboard.writeText(text).then(()=>{
+    const btn=document.querySelector('.copy-btn');
+    btn.textContent='✓ Tersalin!';
+    setTimeout(()=>btn.textContent='⎘ Salin',2000);
+  });
+}
+
+/* ── INIT ────────────────────────────────────────────────────── */
+initParticles();
+checkAIStatus();
+applyMode();
+addAiMsg(WELCOME['hc'], false);
+renderChips();
+
+// Re-check AI status every 60 seconds
+setInterval(checkAIStatus, 60000);
+</script>
+</body>
+</html>
